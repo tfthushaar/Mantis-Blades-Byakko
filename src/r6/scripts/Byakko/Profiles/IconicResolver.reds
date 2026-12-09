@@ -114,6 +114,34 @@ func BYKResolveIconicMods(sourceId: String, out mods: array<wref<Item_Record>>) 
   }
 }
 
+
+// Convert one modifier record and append it, or report that it cannot transplant.
+//
+// One place, so the flat `statModifiers` path and the `statModifierGroups` path cannot disagree
+// about what counts. Only constant modifiers come through: curve and combined modifiers compute
+// from a reference stat read off a reference object, so a curve keyed to a katana's quality would
+// yield a number on Mantis Blades, just not the right one.
+func BYKPushResolved(out acc: array<ref<BYKStatMod>>, m: wref<StatModifier_Record>) -> Bool {
+  if !IsDefined(m) {
+    return false;
+  }
+  let c = m as ConstantStatModifier_Record;
+  if !IsDefined(c) {
+    return false;
+  }
+  let st = m.StatType();
+  if !IsDefined(st) {
+    return false;
+  }
+  let kind = BYKModifierKindFromName(c.ModifierType());
+  if Equals(kind, gameStatModifierType.Invalid) {
+    BYKLog.Verbose(n"Resolve", s"Dropped a modifier with type \(NameToString(c.ModifierType())).");
+    return false;
+  }
+  ArrayPush(acc, BYKMod(st.StatType(), kind, c.Value()));
+  return true;
+}
+
 // This iconic's real stat modifiers, ready to apply.
 //
 // Only constant modifiers come back. Curve and combined modifiers are deliberately dropped: both
@@ -129,6 +157,36 @@ public func BYKResolveIconicStats(sourceId: String) -> array<ref<BYKStatMod>> {
   let skipped = 0;
   for mod in mods {
     if IsDefined(mod) {
+      // The field is `statModifiers`, and reading it needs the flat API.
+      //
+      // This is why 1.6.0's headline claim quietly did nothing. The walk asked for
+      // `statModifierGroups`, every iconic mod reported none, and every profile fell back to the
+      // hand-written table while the diagnostic cheerfully printed "none found". Reading the
+      // game's own 2.51 source settled it: an iconic mod carries a flat `statModifiers` array.
+      // Byakko's is exactly Range +1, CanMeleeLeap +1, BleedingApplicationRate +10.
+      //
+      // `Item_Record` has no generated accessor for that field, so there is no typed getter to
+      // call. It is a foreign-key array, which the flat API does reach: read the ids, then
+      // resolve each one to its record. The `<recordId>.<field>` path convention is the same one
+      // this mod's own TweakXL YAML already uses.
+      let flatIds = TweakDBInterface.GetForeignKeyArray(
+        TDBID.Create(TDBID.ToStringDEBUG(mod.GetID()) + ".statModifiers"));
+      for fid in flatIds {
+        if ArraySize(out) < BYKMaxResolvedStats() {
+          let fm = TweakDBInterface.GetStatModifierRecord(fid);
+          if IsDefined(fm) {
+            if BYKPushResolved(out, fm) {
+            } else {
+              skipped += 1;
+            }
+          } else {
+            skipped += 1;
+          }
+        }
+      }
+
+      // Groups as well, for any mod that uses them instead. Belt and braces: the two fields are
+      // alternatives, and reading both costs one empty array on the weapons that use only one.
       let groups: array<wref<StatModifierGroup_Record>>;
       mod.StatModifierGroups(groups);
       for g in groups {
@@ -137,16 +195,7 @@ public func BYKResolveIconicStats(sourceId: String) -> array<ref<BYKStatMod>> {
           g.StatModifiers(sm);
           for m in sm {
             if IsDefined(m) && ArraySize(out) < BYKMaxResolvedStats() {
-              let c = m as ConstantStatModifier_Record;
-              let st = IsDefined(m) ? m.StatType() : null;
-              if IsDefined(c) && IsDefined(st) {
-                let kind = BYKModifierKindFromName(c.ModifierType());
-                if Equals(kind, gameStatModifierType.Invalid) {
-                  skipped += 1;
-                  BYKLog.Verbose(n"Resolve", s"Dropped a modifier with type \(NameToString(c.ModifierType())).");
-                } else {
-                  ArrayPush(out, BYKMod(st.StatType(), kind, c.Value()));
-                }
+              if BYKPushResolved(out, m) {
               } else {
                 skipped += 1;
               }

@@ -130,7 +130,7 @@ public class BYKBleedWindow {
     if !BYKWorldStable(game) {
       return true;
     }
-    if !BYKEntityAlive(game, this.Mods().Entity()) {
+    if !BYKEntityAttached(game, this.Mods().Entity()) {
       BYKLog.Verbose(n"Bleed", "Target weapon gone; clearing.");
       this.Clear(game);
       return false;

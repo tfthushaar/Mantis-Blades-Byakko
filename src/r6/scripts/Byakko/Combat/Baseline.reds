@@ -74,13 +74,22 @@ public class BYKBaselineState {
     let entity = weapon.GetEntityID();
     let sid = BYKWeaponStatsId(weapon);
 
-    // Take our own contribution off before reading, so what comes back is the blades
-    // without us. This is the line that stops the value compounding.
+    // Take our own contribution off before reading, so what comes back is the arm without us.
+    // This is the line that stops the value compounding.
+    //
+    // Removed from the entity it was actually applied to, which is the stored one, NOT the weapon
+    // now in hand. Those differ more often than it looks: upgrading a cyberarm produces a new
+    // item and a new entity, and so does swapping Mantis Blades for a different pair.
+    //
+    // This used to remove only when the two matched, on the comment "that weapon is gone and took
+    // the modifier with it". Same false premise as everywhere else in this mod's history, and here
+    // it had a second symptom on top of the leak: after an upgrade the lift was dropped rather
+    // than moved, the new arm's own speed already met the target, so nothing was applied and the
+    // player's attack speed visibly fell.
+    //
+    // Removal needs nothing from the entity, so there is no reason to ask whether it matches.
     if IsDefined(this.m_mod) {
-      if BYKSameEntity(this.m_targetEntity, entity) {
-        stats.RemoveModifier(sid, this.m_mod);
-      }
-      // If it was on a different weapon, that weapon is gone and took the modifier with it.
+      stats.RemoveModifier(Cast<StatsObjectID>(this.m_targetEntity), this.m_mod);
       this.m_mod = null;
     }
 
@@ -106,12 +115,16 @@ public class BYKBaselineState {
     }
   }
 
-  // Remove our contribution. Follows the same rule as the burst: never touch an entity that
-  // is not still there, and always drop the handle either way.
+  // Remove our contribution.
   //
-  // Only safe while the world is stable. Across a session boundary use Forget.
+  // No attachment check, for the reason set out at length on BYKModSet.Clear: holstering a
+  // cyberarm detaches its weapon without destroying it, so an IsAttached guard here turned every
+  // holster into a leaked modifier and every redraw into a second copy. Removal is a keyed erase
+  // in the stats system and needs nothing from the entity.
+  //
+  // Forget remains for session boundaries, where no native call may happen.
   public func Clear(game: GameInstance) -> Void {
-    if IsDefined(this.m_mod) && BYKEntityAlive(game, this.m_targetEntity) {
+    if IsDefined(this.m_mod) {
       let stats = GameInstance.GetStatsSystem(game);
       if IsDefined(stats) {
         stats.RemoveModifier(Cast<StatsObjectID>(this.m_targetEntity), this.m_mod);

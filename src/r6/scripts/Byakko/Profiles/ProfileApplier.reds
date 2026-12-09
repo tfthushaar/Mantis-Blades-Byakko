@@ -79,21 +79,22 @@ public class BYKProfileSlot {
   // what they should be, which is what makes it safe to drive from a tick.
   public func Sync(game: GameInstance, weapon: wref<WeaponObject>, wantedId: Int32) -> Void {
     if !IsDefined(weapon) {
-      // The arm is not out.
+      // The arm is not out, so take everything off properly.
       //
-      // Stat modifiers can simply be forgotten: they went with the weapon entity, and a stale
-      // handle to a dead entity costs nothing.
+      // This branch used to call Forget for the stat modifiers, on the reasoning that they "went
+      // with the weapon entity". That reasoning was wrong and it was the source of the worst bug
+      // this mod has shipped: holstering a cyberarm detaches its weapon without destroying it,
+      // the stats object keeps every modifier, and Forget threw away the only handles that could
+      // remove them. The next draw saw an empty set, assumed nothing was applied, and applied the
+      // profile again. Reach grew by a metre per swap and bleed pinned at 100%.
       //
-      // A package cannot. Putting a cyberarm away does not reliably destroy the weapon object,
-      // and if it survives with a package still on it, forgetting the handle means the next draw
-      // applies a second copy. So packages get a real removal, which is safe here because this
-      // only runs behind the caller's world-stability gate and because Clear checks the target is
-      // still alive before touching the package system. If the entity really did go, Clear
-      // degrades to exactly the Forget that used to happen.
-      if IsDefined(this.m_pkgs) {
-        this.m_pkgs.Clear(game);
-      }
-      this.Forget();
+      // 1.8.0 noticed half of this and gave the packages a real removal while leaving the stat
+      // sets on Forget. That was a fix to one symptom and not to the cause.
+      //
+      // Clear is correct for all three now, and safe unconditionally: removal is a keyed erase in
+      // the stats system that asks nothing of the entity, so when the arm really has gone it
+      // removes nothing and behaves exactly as Forget did.
+      this.Clear(game);
       return;
     }
     let entity = weapon.GetEntityID();
@@ -223,8 +224,12 @@ public class BYKProfileSlot {
     if IsDefined(this.m_pkgs) {
       this.m_pkgs.Clear(game);
     }
-    this.m_cond.Clear(game);
-    this.m_base.Clear(game);
+    if IsDefined(this.m_cond) {
+      this.m_cond.Clear(game);
+    }
+    if IsDefined(this.m_base) {
+      this.m_base.Clear(game);
+    }
     this.m_condOn = false;
     this.m_profileId = EnumInt(EBYKProfile.None);
     this.m_profile = null;

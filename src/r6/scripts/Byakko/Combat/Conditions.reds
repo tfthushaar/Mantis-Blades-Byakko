@@ -92,11 +92,23 @@ public func BYKSandevistanActive(game: GameInstance) -> Bool {
 // the enemy is bleeding, and until now this mod substituted a kill window for it and said so in
 // the profile note. This is the actual thing.
 //
-// Tag first, deliberately. Bleeding is applied by a family of records rather than one: the base
-// effect, the weapon-applied variant, and whatever a given patch adds. Asking for the tag catches
-// all of them and survives a record being renamed, which is the failure mode that has already
-// cost this mod two releases. The record id is the second route only, for the case where a patch
-// keeps the record and drops the tag.
+// Record id first, and the tag is gone.
+//
+// 1.7.0 put the tag first and argued it was the version-proof route, catching a whole family of
+// bleeding records and surviving a rename. Reading the game's own 2.51 data shows there is no
+// `Bleeding` gameplay tag at all: `DoTStatusEffect` carries only `DoT`, and `Bleeding` adds none
+// of its own. So that check could never return true, and the record id underneath it was doing
+// all the work the whole time.
+//
+// Worth being blunt about, since the comment it replaces made the opposite claim with confidence:
+// had the tag been the only route, as that reasoning recommended, the Cleaver's condition would
+// have been dead on arrival.
+//
+// `BaseStatusEffect.Bleeding` is the single record the game defines with
+// `statusEffectType = BaseStatusEffectTypes.Bleeding`, so matching it is exact rather than a
+// guess. `DoT` is kept as the backstop because it is the tag that genuinely exists, and a bleed
+// is a damage-over-time effect; it is checked second so an unrelated DoT cannot be mistaken for
+// a bleed while the precise answer is available.
 //
 // Takes the target rather than reading a current target off the player. There is no reliable
 // "what is V aiming at" for melee, and the call site already has the victim in hand because it
@@ -105,8 +117,8 @@ public func BYKTargetIsBleeding(target: ref<GameObject>) -> Bool {
   if !IsDefined(target) {
     return false;
   }
-  if StatusEffectSystem.ObjectHasStatusEffectWithTag(target, n"Bleeding") {
+  if StatusEffectSystem.ObjectHasStatusEffect(target, t"BaseStatusEffect.Bleeding") {
     return true;
   }
-  return StatusEffectSystem.ObjectHasStatusEffect(target, t"BaseStatusEffect.Bleeding");
+  return StatusEffectSystem.ObjectHasStatusEffectWithTag(target, n"DoT");
 }

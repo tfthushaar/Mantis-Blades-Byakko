@@ -121,10 +121,11 @@ public class BYKPackageSet {
     if ArraySize(this.m_applied) > 0 {
       let sys = GameInstance.GetGameplayLogicPackageSystem(game);
       if IsDefined(sys) {
-        let obj: ref<GameObject>;
-        if BYKEntityAlive(game, this.m_target) {
-          obj = GameInstance.FindEntityByID(game, this.m_target) as GameObject;
-        }
+        // Resolved without requiring attachment. RemovePackage takes a GameObject and does not
+        // care whether it is attached, and a holstered cyberarm is detached but very much still
+        // there, so demanding attachment here leaked the package exactly as it leaked the stat
+        // modifiers.
+        let obj = BYKResolveGameObject(game, this.m_target);
         let player = GetPlayer(game);
         for id in this.m_applied {
           if IsDefined(obj) {

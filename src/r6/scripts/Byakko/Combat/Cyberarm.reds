@@ -207,12 +207,18 @@ public func BYKClampMultToCeiling(current: Float, mult: Float) -> Float {
   return MaxF(1.0, ceiling / current);
 }
 
-// Is this entity id still a live, attached game object?
+// Is this entity id a currently ATTACHED game object?
 //
-// Shared by the burst and the baseline, because both face the same question before taking a
-// modifier back off: the weapon may have been holstered, swapped or destroyed since the
-// modifier went on, and a stat write against a freed entity is the crash this guards.
-public func BYKEntityAlive(game: GameInstance, id: EntityID) -> Bool {
+// Named for what it tests, because the old name was BYKEntityAlive and that name caused real
+// harm. "Alive" reads as "still exists", so it got used to guard modifier REMOVAL, and a
+// holstered cyberarm exists while being detached. Every holster therefore skipped its removals
+// and leaked them, and every redraw stacked a fresh copy on top. Reach grew without limit.
+//
+// **This must never guard a removal.** Removal is a keyed erase in the stats system and needs
+// nothing from the entity; see BYKModSet.Clear. Use this only to answer "is the arm still in
+// hand", which is what the timed windows ask each tick before deciding to close themselves, and
+// to gate a WRITE against an entity that may be streaming in or being torn down.
+public func BYKEntityAttached(game: GameInstance, id: EntityID) -> Bool {
   if !EntityID.IsDefined(id) {
     return false;
   }
@@ -265,4 +271,20 @@ public func BYKInstalledArmItem(game: GameInstance) -> ItemID {
     return id;
   }
   return ItemID.None();
+}
+
+// Resolve an entity id to a game object, whether or not it is attached.
+//
+// For the one removal that genuinely needs the object rather than just its id:
+// GameplayLogicPackageSystem.RemovePackage takes a GameObject. Attachment is irrelevant to it,
+// so requiring it here would reintroduce the holster leak on the package path.
+public func BYKResolveGameObject(game: GameInstance, id: EntityID) -> ref<GameObject> {
+  if !EntityID.IsDefined(id) {
+    return null;
+  }
+  let ent = GameInstance.FindEntityByID(game, id);
+  if !IsDefined(ent) {
+    return null;
+  }
+  return ent as GameObject;
 }

@@ -171,7 +171,7 @@ public class BYKDashWindow {
     if !BYKWorldStable(game) {
       return true;
     }
-    if !BYKEntityAlive(game, this.Mods().Entity()) {
+    if !BYKEntityAttached(game, this.Mods().Entity()) {
       BYKLog.Verbose(n"Dash", "Target weapon gone; clearing.");
       this.Clear(game);
       return false;

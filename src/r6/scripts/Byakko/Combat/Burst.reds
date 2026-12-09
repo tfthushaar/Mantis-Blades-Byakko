@@ -217,26 +217,32 @@ public class BYKBurstState {
   public func Clear(game: GameInstance) -> Void {
     let stats = GameInstance.GetStatsSystem(game);
     if IsDefined(stats) {
-      // Rule 4: only remove from an entity that is still there. A weapon entity takes its
-      // stat modifiers with it when it goes, so for a weapon that has gone the right move is
-      // to drop the handle. Calling into the stats system for a freed entity is the write
-      // this whole design is built to avoid.
-      if BYKEntityAlive(game, this.m_targetEntity) {
-        let sid = Cast<StatsObjectID>(this.m_targetEntity);
-        if IsDefined(this.m_speedMod) {
-          stats.RemoveModifier(sid, this.m_speedMod);
-        }
-        if IsDefined(this.m_comboMod) {
-          stats.RemoveModifier(sid, this.m_comboMod);
-        }
+      // Rule 4, corrected. This used to remove only from an attached entity, on the belief that
+      // a weapon takes its modifiers with it when it goes. A holstered cyberarm is detached and
+      // has not gone, and its stats object keeps every modifier, so that guard leaked the burst
+      // onto the blades permanently and a later kill stacked another copy.
+      //
+      // Removal needs nothing from the entity. See BYKModSet.Clear for the whole account.
+      let sid = Cast<StatsObjectID>(this.m_targetEntity);
+      if IsDefined(this.m_speedMod) {
+        stats.RemoveModifier(sid, this.m_speedMod);
+      }
+      if IsDefined(this.m_comboMod) {
+        stats.RemoveModifier(sid, this.m_comboMod);
       }
       if IsDefined(this.m_playerMod) && EntityID.IsDefined(this.m_playerEntity) {
-        let player = GetPlayer(game);
-        // Only if it is still the same player entity. After a load it is not, and that
-        // modifier died with the old one.
-        if IsDefined(player) && BYKSameEntity(player.GetEntityID(), this.m_playerEntity) {
-          stats.RemoveModifier(Cast<StatsObjectID>(this.m_playerEntity), this.m_playerMod);
-        }
+        // Removed from the stored player entity unconditionally.
+        //
+        // This used to remove only while the live player entity still matched the stored one, on
+        // the reasoning that a load replaces V and takes the modifier with them. True for a load,
+        // and the last place in this mod still built on that premise. The premise has now been
+        // wrong twice, and the mirrored buff on V is on by default, so a case where the entity
+        // reads as changed while the stats object survives would pin extra attack speed on the
+        // player for the rest of the session with no handle left to remove it.
+        //
+        // A stale id removes nothing, so dropping the guard cannot cost anything and closes that
+        // off. Forget still covers the session boundaries, where no native call may happen.
+        stats.RemoveModifier(Cast<StatsObjectID>(this.m_playerEntity), this.m_playerMod);
       }
     }
     this.Forget();
@@ -276,7 +282,7 @@ public class BYKBurstState {
       return true;
     }
     // The blades are gone: holstered, swapped, or the save was reloaded. End the window.
-    if !BYKEntityAlive(game, this.m_targetEntity) {
+    if !BYKEntityAttached(game, this.m_targetEntity) {
       BYKLog.Verbose(n"Burst", "Target weapon gone; clearing.");
       this.Clear(game);
       return false;

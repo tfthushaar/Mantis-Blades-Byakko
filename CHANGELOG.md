@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.9.0
+
+**Works on Cyberpunk 2077 2.51.**
+
+**The big one: stat changes were stacking every time you put the arm away and drew it again.**
+
+Reach grew by a metre per swap with no limit, bleed chance pinned at 100%, attack speed drifted,
+and none of it cleared until you reloaded a save. Reported by two players independently, one
+seeing reach reach about 20 metres on basic light attacks.
+
+The cause was one predicate answering two different questions. `BYKEntityAlive` ended in
+`IsAttached()`, which is the right test before *writing* to an entity that might be streaming in
+or being torn down, and no test at all for *removing* a modifier already placed. Both paths called
+it. Holstering a cyberarm detaches its weapon without destroying it, and the stats object keeps
+every modifier, so every removal silently did nothing and threw away the only handles that could
+undo it. Drawing the arm again found an empty set, concluded nothing was applied, and applied the
+whole profile on top.
+
+Removal now asks nothing about the entity, which is how the game's own weapon handler does it: it
+strips recoil, sway and spread from a bare weapon id with no attachment check anywhere. A stale id
+removes nothing and says so. Every removal path in the mod goes through that rule now, and the
+predicate is renamed to `BYKEntityAttached` so it cannot be reached for again by mistake.
+
+Three more leaks of the same family went with it:
+
+* **Upgrading a cyberarm lost the resting speed lift**, which is why attack speed appeared to drop
+  after an upgrade. An upgrade makes a new entity, and the lift was being dropped rather than
+  moved, because the code removed from the weapon now in hand instead of the one the modifier was
+  actually on.
+* **The kill burst leaked onto the blades** on holster, then stacked again on the next kill.
+* **The mirrored buff on V** could have been left applied permanently across a respawn.
+
+**Iconic stats really do come from the game now.** 1.6.0 said they did and they did not. The walk
+asked each iconic's hidden mod for `statModifierGroups`; the field is `statModifiers`, so every
+weapon reported nothing and quietly fell back to the table built into the mod, while F9 printed
+"none found" as though that were the answer. Reading 2.51's own data settled it. Byakko's mod
+carries exactly Range +1, CanMeleeLeap +1 and BleedingApplicationRate +10, and that is what goes
+on your arm.
+
+**Butcher's Cleaver's bleed check was half dead.** It asked for a `Bleeding` status effect tag
+first and the record second. There is no `Bleeding` tag in the game: that family carries only
+`DoT`. The tag branch could never be true, and the record underneath it had been doing all the
+work. The order is now the record first, which is exact, with `DoT` as the backstop. The feature
+behaved correctly throughout; the reasoning behind it was wrong, and had the tag been the only
+route as that reasoning recommended, the condition would never have fired at all.
+
+---
+
+
 ## 1.8.1
 
 **F8 reporting the game as paused during normal play is fixed, and fixed at the cause.**

@@ -12,8 +12,17 @@ someone with them gives you nothing.
 
 This mod gives them that loop.
 
+Since then it has grown past that. You can put any iconic melee weapon's stats and its real
+ability onto either cyberarm, seventeen of them, chosen per arm.
+
 Throughout this page, "the Byakko" means Wakako's katana and "this mod" means the thing you
 are installing.
+
+**Game version:** 2.51 and 2.5.
+
+**If you ran any version before 1.9.0, reload a save after updating.** Those builds could leave
+stat modifiers stacked on your arm every time you holstered and redrew it, and a reload is what
+clears them. See the changelog.
 
 ---
 
@@ -76,6 +85,7 @@ All of it is adjustable in the settings menu, and the burst is the part worth tu
 * [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380)
 * [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511)
 * [TweakXL](https://www.nexusmods.com/cyberpunk2077/mods/4197)
+* [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198), which TweakXL needs
 * [Codeware](https://www.nexusmods.com/cyberpunk2077/mods/7780)
 
 **Optional**

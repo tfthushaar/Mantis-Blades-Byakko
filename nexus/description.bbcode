@@ -1,0 +1,114 @@
+[center][size=6][b][color=#FCEE09]ICONIC ARMS[/color][/b][/size]
+[size=5][b][color=#00F0FF]Any Iconic Melee Weapon's Stats and Ability, on Your Mantis Blades and Gorilla Arms[/color][/b][/size]
+
+[size=3][b][color=#FCEE09]Game 2.51 and 2.5 · Phantom Liberty supported · Doesn't change any quests · Nothing written to your save[/color][/b][/size][/center]
+
+[size=3][b]Iconic Arms[/b] gives your [b]cyberarms[/b] the one thing the game never gave them: an iconic version with a character of its own. Pick any [b]iconic melee weapon[/b] and your arm becomes it, stats and [b]real ability[/b] both, read out of your own game. Seventeen to choose from, one per arm, changed whenever you like.[/size]
+
+[center][size=4][b][color=#FCEE09]FEATURES[/color][/b][/size][/center]
+[list]
+[*]Seventeen iconic melee weapons, set per arm in Mod Settings
+[*]The weapon's actual ability, taken from the hidden mod the game fits each iconic
+[*]Stats read from your own game's data, not transcribed by hand
+[*]Conditional effects that come and go in play, like camo crits and Sandevistan windows
+[*]Works on the MaxTac Mantis Blades as well as the ordinary ones
+[*]Attack speed held under a ceiling so the light-attack chain keeps alternating arms
+[*]A diagnostic on F8 that prints what the game actually thinks your arm's stats are
+[*]Everything removed cleanly on unequip, profile change and save load
+[/list]
+
+[line]
+
+[size=5][b][color=#FCEE09]PICK YOUR ARM'S CHARACTER[/color][/b][/size]
+Mantis Blades take iconic blades. Gorilla Arms take blades or blunt, because there are barely any iconic blunt weapons and the katana numbers transplant perfectly well. Put Byakko on your fists if that suits your build.
+
+[b]Byakko[/b] gives you extra reach, a leap at enemies, heavy bleed, and a window after every kill where you swing far faster with no pause in the light combo.
+
+[b]Sihil[/b] gives you unlimited combo attacks for a few seconds after you dash. Dodging counts, since the Dash perk is what turns one into the other.
+
+[b]Scalpel[/b] only ramps up while your Sandevistan is running. [b]Jinchu-Maru[/b] only crits while you are in optical camo. Drop the camo and the crits stop with it, the way they do on the sword.
+
+[b]Butcher's Cleaver[/b] gets faster and cheaper to swing while the enemy you are cutting is bleeding, which is its own condition rather than a stand-in for it. Its bleed rate is what puts them there.
+
+[b]Gwynbleidd[/b] brings its kill streak. [b]Sasquatch's Hammer[/b], [b]Tinker Bell[/b], [b]Cottonmouth[/b], [b]Caretaker's Spade[/b], [b]Murphy's Law[/b], [b]Errata[/b], [b]Black Unicorn[/b], [b]Tsumetogi[/b], [b]Cocktail Stick[/b] and the [b]Gold-Plated Baseball Bat[/b] are all in there too.
+
+[size=5][b][color=#FCEE09]THESE ARE THE WEAPON'S REAL NUMBERS[/color][/b][/size]
+Read out of your own game when you equip the arm.
+
+That is worth spelling out, because an iconic is not as simple as it looks. Its effect is not on its weapon record. Every iconic katana in the game is identical there, which is why Byakko and Satori look like the same sword if you stop at that level. The game fits each iconic a hidden mod, and that mod carries both the ability and the stats that make the weapon what it is.
+
+This mod walks down to the real thing and reads it, so choosing Byakko hands your blades Byakko's own ability. There is a table built in as a fallback for anything it finds nothing to read on, and F8 tells you which of the two you are looking at.
+
+[size=5][b][color=#FCEE09]DIAGNOSTICS[/color][/b][/size]
+Melee attack speed has three traps stacked on each other, and all three look identical from outside: the mod appears to do nothing, with no error anywhere. One of them is a vanilla cap at 200 per cent that a built Reflexes character can already be sitting at, so a melee mod can test perfectly on a fresh save and be completely inert on a real one.
+
+[b]F8[/b] prints what the game thinks your arm's stats are right now, which profile is on it, where its numbers came from, how much speed headroom is left, and whether anything else is overriding the mod. If you report a bug, paste that readout and you will usually have your answer already.
+
+[b]F9[/b] writes every iconic's real data to the log, plus exactly what the mod would apply for each profile. It only reads.
+
+[size=5][b][color=#FCEE09]REQUIREMENTS[/color][/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/2380]RED4ext[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/1511]redscript[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/7780]Codeware[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/4197]TweakXL[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/4198]ArchiveXL[/url] (TweakXL needs it)
+[/list]
+[b]Optional:[/b] [url=https://www.nexusmods.com/cyberpunk2077/mods/4885]Mod Settings[/url] adds the menu. Without it the mod runs on its defaults, Byakko on your Mantis Blades, and there is nothing to adjust.
+
+A melee attack speed cap mod is also optional. Press F8 and the mod tells you whether the cap is costing you anything.
+
+[size=5][b][color=#FCEE09]INSTALL[/color][/b][/size]
+Vortex, or drop the archive in your game folder so the files land in [i]r6\scripts\Byakko[/i] and [i]r6\tweaks\Byakko[/i]. Update by extracting over the old version. Uninstall by deleting those two folders; nothing is written to your save.
+
+[size=5][b][color=#FCEE09]COMPATIBILITY[/color][/b][/size]
+The data layer appends to the Mantis Blades records and leaves what is already there alone, so other mods touching the same records keep working. Gorilla Arms are handled entirely at runtime, with no record edits at all. If something does override the mod, F8 shows the affected stat as 0 so you can see it.
+
+Known good alongside [b]Gorilla Akimbo[/b] and the [b]Mantis Blades 1.6 Restore Patch[/b]. With the latter, note that the animation ceiling default is tuned against the current animations, so if same-arm slashing turns up, bring the ceiling down a notch in the settings.
+
+[size=4][b][color=#00F0FF]Everything it does, in detail[/color][/b][/size]
+[spoiler]
+[size=3][b][color=#00F0FF]How a profile is applied[/color][/b][/size]
+[list]
+[*]On equipping the arm, the mod finds the iconic's hidden mod, reads its stat modifiers and its ability package, and puts both on the arm.
+[*]Only constant modifiers transplant. Curve and combined modifiers compute from a reference stat on a reference object, so a curve keyed to a katana's quality would give a number on Mantis Blades, just not the right one.
+[*]The ability goes on the arm itself, so it cannot outlive the weapon it came with.
+[*]Everything is removed on unequip, on profile change, on save load and on teardown.
+[*]Damage multipliers below 1.0 are skipped by default. Satori, Errata and Cocktail Stick all carry one, balanced against the rest of their original kit. Turn on "Allow damage reductions" for the full transplant.
+[/list]
+[size=3][b][color=#00F0FF]The three timed windows[/color][/b][/size]
+[list]
+[*][b]Kill window:[/b] opens on a kill with the arm, refreshes on each further kill, and carries attack speed plus the removal of the light-combo pause. Byakko's own.
+[*][b]Dash window:[/b] opens on a dash or dodge and carries unlimited combo attacks. Sihil's own. Gorilla Arms already combo infinitely in vanilla, so on them only the optional speed does anything, and F8 says so.
+[*][b]Bleed window:[/b] opens when you land a hit on an enemy that is already bleeding. Butcher's Cleaver's own.
+[*]All three can be live at once. Every speed modifier from any source is clamped against the current value, so they cannot compound past the animation ceiling.
+[/list]
+[size=3][b][color=#00F0FF]The animation ceiling[/color][/b][/size]
+[list]
+[*]Mantis light attacks alternate arms through a chain held in the animation graph. Push the speed far enough past it and the chain stops advancing, so V slashes with the same arm over and over.
+[*]Vanilla clamps melee attack speed to 2.0, probably for this reason. A cap-raising mod removes that clamp, which is why this ceiling exists.
+[*]Default 2.2. Takes most of the headroom while staying clear of where the problem was reported. Set it to 0 to switch the limiting off entirely.
+[*]F8 reports the ceiling and how much room is left under it.
+[/list]
+[size=3][b][color=#00F0FF]Conditional profiles[/color][/b][/size]
+[list]
+[*][b]Scalpel:[/b] crit chance and bleed while a Sandevistan is running.
+[*][b]Jinchu-Maru:[/b] guaranteed crits and the leap while optical camo is active.
+[*][b]Cocktail Stick:[/b] its own effect while optical camo is active.
+[*]Applied and removed as the condition flips, checked on a fast tick only while a conditional profile is actually on an arm.
+[/list]
+[size=3][b][color=#00F0FF]Crash safety[/color][/b][/size]
+[list]
+[*]Every modifier is tracked by handle and removed through one shared path.
+[*]Record walks happen on equip and profile change, never on a tick, a hook or a hit.
+[*]The mod stands down while the world is streaming: no controllable player, a workspot such as the ripperdoc chair, or a cinematic scene. It does not stand down for a paused game or an open menu, because neither is a streaming hazard.
+[*]Resolved stat counts are capped, so a record walk that comes back wrong cannot push hundreds of modifiers into the stats system.
+[/list]
+[/spoiler]
+
+[line]
+
+[center][size=4][b][color=#FF003C]FOUND A BUG?[/color][/b][/size]
+Post in [b]Bugs[/b] with your game version and the [b]F8[/b] readout.
+
+[size=2][i]Credits: built on RED4ext (WopsS), redscript (jac3km4), Codeware and TweakXL (psiberx) and Mod Settings (jackhumbert). The REDmodding wiki and the CDPR Modding Documentation project, whose page on authoring a new iconic weapon is what explained where an iconic keeps its effect. Advanced Crash Reporter. Free, non-commercial fan mod; not affiliated with CD PROJEKT RED.[/i][/size][/center]

@@ -1,0 +1,28 @@
+[size=5][b]Iconic Arms 1.9.0[/b][/size]
+Complete changelog - [url=https://github.com/tfthushaar/Mantis-Blades-Byakko/blob/main/CHANGELOG.md]Changelog[/url]
+
+[size=4][b]Fixed[/b][/size]
+[list]
+[*][b]Stat changes stacked every time you put the arm away and drew it again.[/b] Reach grew by a metre per swap with no limit, bleed chance pinned at 100 per cent, attack speed drifted, and none of it cleared until you reloaded a save. Holstering a cyberarm detaches its weapon without destroying it, and the mod's removal path refused to touch anything that was not attached, so it threw away the handles and left the modifiers applied. Drawing the arm again applied the whole profile on top. Removal no longer asks anything about the entity, which is how the game's own weapon handler does it.
+[*][b]Upgrading an arm made your attack speed drop.[/b] An upgrade produces a new item, and the resting speed lift was being dropped rather than moved across to it.
+[*][b]The kill burst leaked onto the blades[/b] when you holstered, then stacked again on the next kill.
+[*][b]The mirrored speed buff on V[/b] could be left applied permanently after a respawn.
+[*][b]Iconic stats were never actually being read from the game.[/b] 1.6.0 said they were. The mod asked each iconic's hidden mod for the wrong field, every weapon reported nothing, and every profile quietly fell back to the table built into the mod while the diagnostic printed "none found" as though that were the answer. Byakko's mod carries Range +1, CanMeleeLeap +1 and BleedingApplicationRate +10, and that is what goes on your arm now.
+[*][b]Butcher's Cleaver's bleed check was half dead.[/b] It looked for a Bleeding status effect tag that does not exist in the game, and the record check underneath it had been doing all the work. Reordered so the exact check comes first.
+[/list]
+
+[size=4][b]Changed[/b][/size]
+[list]
+[*]Works on Cyberpunk 2077 2.51.
+[*]F8 now prints how much attack speed headroom is left under the animation ceiling, so a burst that reports itself armed while giving nothing can be told apart from one that never fired.
+[/list]
+
+[b]If you ran any earlier version, reload a save after updating.[/b] The old build could leave stacked modifiers on your arm, and a reload is what clears them.
+
+[b]Updating:[/b] extract over the old version. Settings carry over. Vortex: keep one copy.
+
+[b]A big thank you[/b] to the two players who reported the stacking reach and worked out it was tied to swapping weapons and to kills. That bug had been in since 1.2.0 and neither the compiler nor any of my own testing would have found it.
+
+[i][size=4]CLICK HERE TO SUPPORT ME : [url=https://tfthushaar.whop.site/]DONATIONS[/url][/size]
+
+All my mods will stay free, this is completely optional. If you've enjoyed Iconic Arms and want to say thanks, a small tip helps me spend more time on updates, bug fixes, patches for new game versions and brand-new mods.[/i]
