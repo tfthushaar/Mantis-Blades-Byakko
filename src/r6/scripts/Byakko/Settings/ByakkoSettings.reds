@@ -38,6 +38,7 @@ enum EBYKProfile {
   Cottonmouth = 15,
   MurphysLaw = 16,
   ButchersCleaver = 17,
+  BoarCarver = 18,
 }
 
 enum EBYKLogLevel {

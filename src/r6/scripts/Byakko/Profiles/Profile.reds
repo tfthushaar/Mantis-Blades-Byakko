@@ -215,19 +215,37 @@ public func BYKMakeProfile(id: Int32) -> ref<BYKProfile> {
     return p;
   }
   if id == EnumInt(EBYKProfile.Sihil) {
-    // Authored, unusually for a blade: Sihil is absent from the modding table and no reachable
-    // source gives its modifiers. Its effect record Witcher_Sihil_Iconic exists in the game, so
-    // the ripper can replace these.
     p = BYKNewProfile(id, "Sihil", "Items.Preset_Sword_Sihil", BYKFamilyBlade(), BYKFidelityAuthored());
+    // Fallback stats only. The resolver reads the real ones, which in 2.51 are
+    // BonusDamageAgainstMechanicals +10 and Weight +1.
     ArrayPush(p.mods, BYKAdd(gamedataStatType.BleedingApplicationRate, 8.0));
     ArrayPush(p.mods, BYKAdd(gamedataStatType.CanWeaponIgnoreArmor, 0.25));
-    // Sihil's actual effect: unlimited combo attacks for a while after dashing.
+
+    // The dash window is THIS MOD'S effect, and the comment here used to call it "Sihil's actual
+    // effect". Reading 2.51's own data shows Sihil's ability is a damage bonus against enemies
+    // carrying Boar Carver's leg-crippling effects, with no dash involved anywhere.
+    //
+    // The window stays, because it is a good feature and players use it, and it stays on this
+    // profile so existing installs keep behaving as they did. It is no longer described as
+    // Sihil's, because it is not.
     p.dashWindowSeconds = 5.0;
     ArrayPush(p.dashWindowMods, BYKAdd(gamedataStatType.CanWeaponInfinitlyCombo, 1.0));
-    // Sihil is one of only three melee iconics that carries its own gameplay logic package, so
-    // its real effect can be transplanted rather than approximated. Read out of the game.
+
+    // The weapon-record package, kept alongside whatever the resolver finds on the fitted mod.
     ArrayPush(p.packages, "Items.Preset_Sword_Sihil_inline0");
-    p.note = "Dashing opens a combo window. Carries its own ability package, which can be transplanted.";
+    p.note = "Its real 2.51 ability rewards hitting enemies crippled by the Boar Carver, so it does most for you if you carry one. The dash combo window is this mod's own addition.";
+    return p;
+  }
+
+  if id == EnumInt(EBYKProfile.BoarCarver) {
+    // New in game 2.51, which turned the Boar Carver knife into an iconic with its own effect.
+    //
+    // A blade by family, same reasoning as Butcher's Cleaver: what transplants is the behaviour,
+    // not the weapon class. No hand-written stats at all, because there is no longer any need to
+    // guess: the resolver reads Items.BoarCarverWeaponMod directly, and its ability record
+    // applies the leg-crippling effects that 2.51 also built Sihil's new bonus around.
+    p = BYKNewProfile(id, "Boar Carver", "Items.Preset_Knife_Boar_Carver", BYKFamilyBlade(), BYKFidelityTranscribed());
+    p.note = "Cripples legs, which is its own ability read straight from the game. Pairs with Sihil, whose 2.51 bonus triggers on crippled enemies.";
     return p;
   }
 
@@ -316,7 +334,7 @@ public func BYKMakeProfile(id: Int32) -> ref<BYKProfile> {
 }
 
 // Highest profile id the registry knows. Used by the ripper to walk them all.
-public func BYKLastProfileId() -> Int32 = 17
+public func BYKLastProfileId() -> Int32 = 18
 
 public func BYKProfileFidelityName(fidelity: Int32) -> String {
   if fidelity == BYKFidelityTranscribed() {

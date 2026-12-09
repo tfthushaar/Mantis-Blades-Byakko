@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.10.0
+
+**Boar Carver added, and Sihil's description corrected.** Both come out of what 2.51 changed.
+
+2.51 turned the **Boar Carver** knife into an iconic with its own effect, so it is a profile now.
+It cripples enemies' legs, and the mod reads that ability straight from the game rather than
+reimplementing anything, so this profile carries no hand-written stats at all.
+
+2.51 also **reworked Sihil**. Its real ability is now a damage bonus against enemies carrying the
+Boar Carver's leg-crippling effects. The two profiles pair.
+
+That correction cuts the other way too. This mod has described the dash combo window as "Sihil's
+effect" since 1.1.0, and reading 2.51's own data shows Sihil's ability has nothing to do with
+dashing. The window is this mod's own addition. It stays, on the same profile, with the same
+numbers, so nothing about an existing install changes; it is simply no longer credited to a
+weapon that does not do it.
+
+---
+
+
 ## 1.9.0
 
 **Works on Cyberpunk 2077 2.51.**
