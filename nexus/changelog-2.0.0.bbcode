@@ -3,23 +3,23 @@ Complete changelog - [url=https://github.com/tfthushaar/Mantis-Blades-Byakko/blo
 
 [size=4][b]Fixed[/b][/size]
 [list]
-[*][b]Reach and bleed stacking every time you holster and draw. Properly this time.[/b] Three earlier releases each fixed a path, and the cause was never in a path. The modifiers lived on the weapon, and the mod's record of them lived somewhere that could be dropped while the weapon carried on existing. When the two disagreed, the mod believed nothing was applied and applied a second set. The record now lives on the weapon itself, so it has the same lifetime as the thing it describes, and the mod clears using the weapon's own record before applying anything. Stacking is structurally impossible now rather than merely unlikely.
-[*][b]Ability packages could be applied twice[/b] for the same reason. Byakko's package fires a status effect on every kill, so a second copy meant two per kill.
-[*][b]Conditional effects could get stuck on.[/b] Scalpel's and Jinchu-Maru's crit chance was not covered by any removal record at all, so losing track of it while a Sandevistan or camo window was open meant permanent crits.
-[*][b]A weapon swap could leave two arms each carrying half a profile[/b], because conditions are checked more often than profiles are synced.
-[*]A conditional profile whose stats were all filtered out never had its condition checked at all.
+[*][b]Reach and bleed stacking every time you holster and draw.[/b] The mod kept its record of what it had applied somewhere that could be lost while your arm kept the stats. It then applied a second set. That record now lives on the arm itself, so it cannot go out of step.
+[*][b]Ability packages could be applied twice[/b] for the same reason. Byakko's fires on every kill, so that meant two per kill.
+[*][b]Scalpel's and Jinchu-Maru's crit chance could get stuck on[/b] if the mod lost track of it while your Sandevistan or camo was running.
+[*][b]A weapon swap could leave two arms each carrying half a profile.[/b]
+[*]A conditional profile whose stats were all filtered out never had its condition checked.
 [/list]
 
 [size=4][b]Changed[/b][/size]
 [list]
-[*][b]F8 now shows how many modifiers your arm is carrying from the mod.[/b] Three releases chased a bug no readout could show, because every number came from the bookkeeping that had gone wrong. This one reads the arm itself. If the count is bigger than your profile has stats, you can see it in one keypress.
+[*][b]F8 now shows how many modifiers your arm is carrying.[/b] If that count is bigger than your profile has stats, you can see stacking at a glance.
 [/list]
 
 [b]If you ran any earlier version, reload a save after updating.[/b] Older builds could leave stacked modifiers on your arm, and a reload is what clears them.
 
 [b]Updating:[/b] extract over the old version. Settings carry over. Vortex: keep one copy.
 
-[b]A big thank you[/b] to the player who kept testing this and worked out that turning iconic profiles off stopped it. That one detail is what finally located a bug three releases had failed to find.
+[b]Thank you[/b] to the player who kept testing this and worked out that turning iconic profiles off stopped it. That detail is what located it.
 
 [i][size=4]CLICK HERE TO SUPPORT ME : [url=https://tfthushaar.whop.site/]DONATIONS[/url][/size]
 
