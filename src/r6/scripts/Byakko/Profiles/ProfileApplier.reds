@@ -27,6 +27,7 @@ public class BYKProfileSlot {
   private let m_profile: ref<BYKProfile>;
   private let m_pkgs: ref<BYKPackageSet>;   // real ability packages, when the profile has any
   private let m_statsFromGame: Bool;        // were the applied stats read from TweakDB
+  private let m_entity: EntityID;           // the weapon this slot's sets are on
 
   public func Init(armKind: Int32) -> Void {
     this.m_armKind = armKind;
@@ -68,9 +69,17 @@ public class BYKProfileSlot {
 
   // Does this slot need a tick? Only when a conditional profile is actually on an arm.
   public func WantsTick() -> Bool {
+    // Keyed on the profile being applied at all, NOT on its base modifier set being non-empty.
+    //
+    // It used to call IsApplied(), which requires that set to be non-empty. A conditional profile
+    // whose base modifiers were all filtered out, by the damage-reduction guard or by the speed
+    // ceiling having no headroom, would then never have its condition evaluated: the camo or
+    // Sandevistan half of that weapon would simply never fire, with nothing reported anywhere.
+    // Latent rather than observed, because the three conditional profiles all happen to carry base
+    // stats that survive the filters, but it is one settings change away from biting.
     return IsDefined(this.m_profile)
         && this.m_profile.condition != BYKCondNone()
-        && this.IsApplied();
+        && this.m_profileId != EnumInt(EBYKProfile.None);
   }
 
   // Put the chosen profile on this weapon, or take it off if the choice is None.
@@ -94,17 +103,50 @@ public class BYKProfileSlot {
       // Clear is correct for all three now, and safe unconditionally: removal is a keyed erase in
       // the stats system that asks nothing of the entity, so when the arm really has gone it
       // removes nothing and behaves exactly as Forget did.
+      //
+      // The weapon's own stamp is cleared too, by resolving the entity this slot last applied to.
+      // Not strictly required, since the next draw would clear it before applying anything, but
+      // clearing it here means a holstered arm is genuinely clean rather than clean-on-next-use,
+      // and the difference shows up plainly in a log.
+      let last = BYKWeaponFromEntity(game, this.m_base.Entity());
+      if IsDefined(last) {
+        BYKStampClear(game, last);
+        BYKStampClearPackages(game, last);
+      }
       this.Clear(game);
       return;
     }
     let entity = weapon.GetEntityID();
 
-    // Already correct: right profile, right weapon, nothing to do.
-    if this.m_profileId == wantedId && this.m_base.IsOn(entity) {
+    // Already correct, agreed by the weapon and by this slot.
+    //
+    // The weapon's own stamp is in the condition deliberately. This used to be the slot's belief
+    // alone, and the slot's belief is exactly what goes stale: it can read "nothing applied" for a
+    // weapon that is still carrying a full set, and then apply a second one. Asking the weapon
+    // closes that, because the stamp has the same lifetime as the modifiers it describes.
+    // Deliberately NOT also testing m_base.IsOn(entity). A profile whose every modifier was
+    // filtered out, by the damage-reduction guard or by the speed ceiling having no headroom,
+    // applies nothing and leaves that set empty. Requiring it would make this condition
+    // permanently false for such a profile, and Sync would then walk TweakDB again on every slow
+    // tick. The stamp already answers "is the right thing on this weapon", including when the
+    // right thing is nothing.
+    if BYKStampedProfile(weapon) == wantedId && this.m_profileId == wantedId {
       return;
     }
 
-    // Anything else means a change of profile or of weapon. Clear before applying, never layer.
+    // Take off whatever THIS WEAPON says we put on it, before anything else.
+    //
+    // This is the line that makes stacking structurally impossible rather than merely unlikely. It
+    // does not consult this slot at all, so it is correct after a load, after the system
+    // re-attached, after Forget dropped our handles, and in every other case where the slot and
+    // the weapon had drifted apart. Those cases are what three previous attempts at this bug kept
+    // missing.
+    let stripped = BYKStampClear(game, weapon) + BYKStampClearPackages(game, weapon);
+    if stripped > 0 {
+      BYKLog.Info(n"Profile", s"Took \(stripped) earlier effect(s) back off this arm first.");
+    }
+
+    // Then our own bookkeeping, which covers the conditional set and the packages.
     this.Clear(game);
 
     if wantedId == EnumInt(EBYKProfile.None) {
@@ -148,6 +190,11 @@ public class BYKProfileSlot {
     }
     this.m_profile = profile;
     this.m_profileId = wantedId;
+    this.m_entity = entity;
+
+    // Hand the weapon its own undo. From here on the weapon can be cleaned up by anyone holding
+    // it, with no help from this slot.
+    this.Restamp(weapon);
 
     // ---- The ability -----------------------------------------------------
     //
@@ -176,7 +223,9 @@ public class BYKProfileSlot {
         }
       }
       for pid in ids {
-        this.m_pkgs.Add(game, weapon, player, pid);
+        if this.m_pkgs.Add(game, weapon, player, pid) {
+          BYKStampAddPackage(weapon, pid);
+        }
       }
     }
 
@@ -191,6 +240,17 @@ public class BYKProfileSlot {
       return;
     }
     if !IsDefined(weapon) {
+      return;
+    }
+    // Only act on the weapon this slot actually applied to.
+    //
+    // The condition tick runs on the fast chain and the profile sync on the slow one, so after a
+    // weapon swap there is a window where this is handed a weapon the base half is not on. Applying
+    // the conditional half there would leave two different weapons each carrying half a profile,
+    // and the stamp would then be written against the wrong one. Tracked on the slot rather than
+    // read from the modifier set, because a profile whose base modifiers were all filtered has an
+    // empty set and would otherwise fail this test for the wrong reason.
+    if !BYKSameEntity(this.m_entity, weapon.GetEntityID()) {
       return;
     }
     let holds = BYKConditionHolds(game, this.m_profile.condition);
@@ -217,6 +277,28 @@ public class BYKProfileSlot {
       this.m_condOn = false;
       BYKLog.Verbose(n"Profile", s"\(this.m_profile.name): condition off.");
     }
+    // Rewrite the weapon's record so it covers the conditional set too.
+    //
+    // Without this the conditional modifiers were exposed to exactly the bug the stamp exists to
+    // close: if this slot lost its handles while a Sandevistan or a camo window was open, the
+    // weapon kept those modifiers and nothing could ever take them off. Scalpel and Jinchu-Maru
+    // both apply crit chance that way, so the symptom would have been permanent crits.
+    this.Restamp(weapon);
+  }
+
+  // Write the full set of this slot's stat modifiers onto the weapon as its own undo.
+  //
+  // Called after anything changes what is applied. Rebuilds rather than appends, so the record
+  // cannot drift from the two sets it describes.
+  private func Restamp(weapon: wref<WeaponObject>) -> Void {
+    if !IsDefined(weapon) {
+      return;
+    }
+    let all = this.m_base.Handles();
+    for h in this.m_cond.Handles() {
+      ArrayPush(all, h);
+    }
+    BYKStampSet(weapon, this.m_profileId, all);
   }
 
   // Only safe while the world is stable.
@@ -234,6 +316,7 @@ public class BYKProfileSlot {
     this.m_profileId = EnumInt(EBYKProfile.None);
     this.m_profile = null;
     this.m_statsFromGame = false;
+    this.m_entity = BYKNoEntity();
   }
 
   // Drop handles with no native calls, for loads, respawns and teardown.
@@ -251,6 +334,7 @@ public class BYKProfileSlot {
     this.m_profileId = EnumInt(EBYKProfile.None);
     this.m_profile = null;
     this.m_statsFromGame = false;
+    this.m_entity = BYKNoEntity();
   }
 }
 

@@ -43,6 +43,12 @@ public class BYKModSet {
     return this.m_entity;
   }
 
+  // The handles, so an owner can record them somewhere with a longer life than this set.
+  // See Combat/WeaponStamp.reds for why that matters.
+  public func Handles() -> array<ref<gameStatModifierData>> {
+    return this.m_mods;
+  }
+
   // Is this set attached to this entity? False for an empty set, so a caller cannot mistake
   // "nothing applied" for "applied to the thing you asked about".
   public func IsOn(entity: EntityID) -> Bool {

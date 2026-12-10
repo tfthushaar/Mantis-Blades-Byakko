@@ -1,5 +1,60 @@
 # Changelog
 
+## 2.0.0
+
+**The stacking is fixed properly this time, and the reason the last three attempts failed is worth
+stating.**
+
+A player reported that reach and bleed still stacked on 1.9.0, and then found the thing that
+pinned it down: turning iconic profiles off stopped it. That narrowed it to the profile path and
+ruled out everything else.
+
+Each earlier attempt fixed a path. The cause was never in a path. It was that two pieces of state
+had different lifetimes:
+
+* the modifiers lived on the weapon's stats object
+* the mod's record of them lived in a field on a scriptable system
+
+A weapon survives being holstered. The record of it can be dropped: at a session boundary, when
+the system re-attaches, or any time the mod is told the arm is not out while the weapon object is
+in fact still there. Whenever those two disagreed, the mod believed nothing was applied while the
+weapon was still carrying a full set, and the next draw applied a second one.
+
+**The record now lives on the weapon.** It has exactly the same lifetime as the thing it
+describes: it survives a holster because the weapon does, and it dies with the weapon because it
+is part of it. Before applying anything, the mod asks the weapon what it is already carrying and
+takes that off, whatever its own bookkeeping says. A completely amnesiac profile slot, fresh from
+a load, now cleans up correctly on the next draw. Stacking is structurally impossible rather than
+merely unlikely.
+
+**F8 shows it.** A new line reports how many modifiers the arm is carrying from the mod. Three
+releases chased a bug no readout could show, because every number came from the bookkeeping that
+had gone wrong. If that count is ever larger than the profile has modifiers, you can see it in one
+keypress.
+
+**Three more of the same shape, found by scanning for it rather than waiting for reports:**
+
+* **Ability packages** were tracked the same way, so a desync could apply one twice. Byakko's
+  package applies a status effect on every kill, so a second copy meant two applications per kill.
+  Now recorded on the weapon alongside the stats.
+* **Conditional modifiers** were not covered at all. If the record was lost while a Sandevistan or
+  camo window was open, Scalpel's and Jinchu-Maru's crit chance could never be removed. That one
+  would have presented as permanent crits.
+* **The condition tick could act on the wrong weapon.** Conditions run on the fast chain and
+  profile sync on the slow one, so just after a weapon swap the conditional half could be applied
+  to a weapon the base half was not on, leaving two weapons each carrying half a profile.
+
+**Also fixed:** a conditional profile whose base modifiers were all filtered out, by the
+damage-reduction guard or by the speed ceiling having no headroom, never had its condition
+evaluated at all. Latent rather than observed, since the three conditional profiles all carry base
+stats that survive the filters.
+
+**If you ran any earlier version, reload a save after updating.** Older builds could leave stacked
+modifiers on your arm, and a reload is what clears them.
+
+---
+
+
 ## 1.10.0
 
 **Boar Carver added, and Sihil's description corrected.** Both come out of what 2.51 changed.

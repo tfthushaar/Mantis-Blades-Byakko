@@ -123,6 +123,18 @@ func BYKBuildDiagnostics(game: GameInstance, sys: ref<ByakkoSystem>) -> String {
     } else {
       out += "Profile: none set for this arm\n";
     }
+    // What the WEAPON says it is carrying from us, which is the line that makes stacking visible.
+    //
+    // Three releases chased a stacking bug that no readout could show, because every number here
+    // came from the mod's own bookkeeping, and the mod's own bookkeeping was the thing that had
+    // gone wrong. This reads the record kept on the weapon instead. If the count is larger than
+    // the profile has modifiers, effects have stacked, and that is now a keypress to see rather
+    // than something a player has to infer from their reach growing.
+    out += s"On the arm: \(BYKStampedCount(weapon)) modifier(s) recorded";
+    if BYKStampedProfile(weapon) != EnumInt(EBYKProfile.None) {
+      out += s" for profile id \(BYKStampedProfile(weapon))";
+    }
+    out += "\n";
   }
 
   let sid = BYKWeaponStatsId(weapon);
