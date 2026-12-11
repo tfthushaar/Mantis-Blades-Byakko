@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.0.1
+
+**A diagnostic build, not a fourth guess.**
+
+2.0.0 did not fix the stacking. A player confirmed it, and added the detail that makes the picture
+clearer: toggling iconic profiles off removes one layer of the stack each time, so cycling the
+setting walks the stats back to base without a reload.
+
+That is exactly what happens when only one record of what was applied is still reachable. 2.0.0's
+fix was to record it on the weapon itself, and the whole fix rests on an assumption I never
+checked: that writing to a field added to a weapon persists. If it does not, the stamp reads
+empty, the clear removes nothing, and nothing in 2.0.0 does anything at all.
+
+Three releases of reasoning have each produced a confident wrong answer. So this release does not
+guess. It measures:
+
+* **F8 runs a round trip on the arm's memory** and reports whether state written to a weapon
+  survives being read back. That is the assumption 2.0.0 depends on, stated plainly as working or
+  not working.
+* **F8 prints a stack check**: the live Range and bleed on your arm next to what one application
+  of your profile should add. If the live figure is a multiple of the expected one, it has stacked,
+  and you can see it without pacing out your reach.
+* **Every stat applied and removed is logged at the default log level**, with the stat, the value,
+  the arm it went on and the running count. A double application now leaves a trace.
+
+No behaviour changes. The fixes from 2.0.0 stay in, because none of them are harmful and one of
+them may yet be doing its job. What this release buys is an end to inference.
+
+---
+
+
 ## 2.0.0
 
 **The stacking is fixed properly this time, and the reason the last three attempts failed is worth

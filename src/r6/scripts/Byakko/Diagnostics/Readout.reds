@@ -135,6 +135,30 @@ func BYKBuildDiagnostics(game: GameInstance, sys: ref<ByakkoSystem>) -> String {
       out += s" for profile id \(BYKStampedProfile(weapon))";
     }
     out += "\n";
+    // Whether the thing that record depends on actually works. See BYKStampSelfTest.
+    out += s"Arm memory: \(BYKStampSelfTest(weapon))\n";
+
+    // And the live numbers for the two stats players have watched climb, next to what one
+    // application of this profile should give. If the live figure is a multiple of the expected
+    // one, effects have stacked, and this says so without anyone having to pace out their reach.
+    if IsDefined(topSlot) && IsDefined(topSlot.Profile()) {
+      let wantRange = 0.0;
+      let wantBleed = 0.0;
+      for m in topSlot.Profile().mods {
+        if IsDefined(m) {
+          if Equals(m.stat, gamedataStatType.Range) {
+            wantRange += m.value;
+          }
+          if Equals(m.stat, gamedataStatType.BleedingApplicationRate) {
+            wantBleed += m.value;
+          }
+        }
+      }
+      out += s"Stack check: Range \(stats.GetStatValue(BYKWeaponStatsId(weapon), gamedataStatType.Range)) live";
+      out += s", profile adds \(wantRange)\n";
+      out += s"             Bleed \(stats.GetStatValue(BYKWeaponStatsId(weapon), gamedataStatType.BleedingApplicationRate)) live";
+      out += s", profile adds \(wantBleed)\n";
+    }
   }
 
   let sid = BYKWeaponStatsId(weapon);

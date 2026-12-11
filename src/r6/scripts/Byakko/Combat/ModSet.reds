@@ -84,6 +84,10 @@ public class BYKModSet {
     stats.AddModifier(Cast<StatsObjectID>(entity), mod);
     ArrayPush(this.m_mods, mod);
     this.m_entity = entity;
+    // Logged at Info, not Verbose, because the default log level is Info and this is the line that
+    // would have shown a double apply three releases ago. The entity hash is here so two applies
+    // to the same arm can be told from one apply each to two arms.
+    BYKLog.Info(n"Mods", s"+ \(EnumValueToString("gamedataStatType", Cast<Int64>(EnumInt(statType)))) \(value) on entity \(EntityID.GetHash(entity)), set now holds \(ArraySize(this.m_mods))");
     return true;
   }
 
@@ -162,6 +166,7 @@ public class BYKModSet {
             stats.RemoveModifier(sid, mod);
           }
         }
+        BYKLog.Info(n"Mods", s"- removed \(ArraySize(this.m_mods)) from entity \(EntityID.GetHash(this.m_entity))");
       }
     }
     this.Forget();

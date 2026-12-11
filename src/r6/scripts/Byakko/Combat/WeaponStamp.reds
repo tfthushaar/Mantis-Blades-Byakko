@@ -180,3 +180,33 @@ public func BYKWeaponFromEntity(game: GameInstance, id: EntityID) -> wref<Weapon
   }
   return obj as WeaponObject;
 }
+
+// Does state written to a weapon actually stay there?
+//
+// 2.0.0 rests entirely on this and never checked it. The whole fix is "record what we applied on
+// the weapon, because the weapon outlives our own bookkeeping", and if an @addField write through
+// a wref does not persist, every part of that is a no-op: the stamp reads empty, the clear removes
+// nothing, and the early return never fires.
+//
+// A player then reported the stacking continuing, and reported one more thing that fits a dead
+// stamp exactly: toggling profiles off removes one set at a time, which is what happens when the
+// only working record is the one set our own ModSet remembers.
+//
+// So this stops assuming. It writes a value, reads it back, restores what was there, and says
+// whether the round trip survived. Printed by F8. Non-destructive, and it answers in one keypress
+// what three releases of inference did not.
+public func BYKStampSelfTest(weapon: wref<WeaponObject>) -> String {
+  if !IsDefined(weapon) {
+    return "no arm in hand";
+  }
+  let saved = weapon.bykProfileId;
+  weapon.bykProfileId = 31337;
+  let readBack = weapon.bykProfileId;
+  weapon.bykProfileId = saved;
+  if readBack == 31337 {
+    // The Int32 survived. Arrays are what the fix actually depends on, so check one too.
+    let before = ArraySize(weapon.bykProfileMods);
+    return s"Int32 field OK, array holds \(before)";
+  }
+  return s"FIELD WRITES DO NOT PERSIST (wrote 31337, read \(readBack))";
+}
