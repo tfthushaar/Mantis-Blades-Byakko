@@ -18,11 +18,11 @@ ability onto either cyberarm, seventeen of them, chosen per arm.
 Throughout this page, "the Byakko" means Wakako's katana and "this mod" means the thing you
 are installing.
 
-**Game version:** 2.51 and 2.5.
+**Game version:** 2.51 and 2.5. Built against Codeware 1.21.6, TweakXL 1.12.2, ArchiveXL 1.28.13 and Mod Settings 0.2.38.
 
-**If you ran any version before 1.9.0, reload a save after updating.** Those builds could leave
-stat modifiers stacked on your arm every time you holstered and redrew it, and a reload is what
-clears them. See the changelog.
+**If you ran any version before 2.1.0, equip the arm once after updating.** Those builds could leave stat modifiers
+stacked on your arm every time you holstered and redrew it. 2.1.0 takes those back off by itself,
+a few at a time, so equipping the arm repairs an affected save without a reload.
 
 ---
 

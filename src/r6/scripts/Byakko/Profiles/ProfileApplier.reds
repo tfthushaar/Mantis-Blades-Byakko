@@ -180,6 +180,24 @@ public class BYKProfileSlot {
     let chosen = fromGame ? resolved : profile.mods;
     this.m_statsFromGame = fromGame;
 
+    // Sweep first, apply second.
+    //
+    // For every modifier about to go on, ask the stats system to remove copies of that exact
+    // modifier until it reports none left. This is what finally ends the stacking: it needs no
+    // record of what was applied, because the stats system is itself the record, and it also heals
+    // an arm that is already carrying copies from an older build.
+    //
+    // Only the modifiers this mod is about to apply are swept, so nothing unrelated is touched.
+    let swept = 0;
+    for m in chosen {
+      if IsDefined(m) && BYKProfileModAllowed(m, allowNerf) {
+        swept += BYKSweepStat(game, entity, m.stat, m.kind, m.value);
+      }
+    }
+    if swept > 0 {
+      BYKLog.Info(n"Profile", s"Swept \(swept) stacked copy/copies off this arm before applying.");
+    }
+
     let applied = 0;
     for m in chosen {
       if IsDefined(m) && BYKProfileModAllowed(m, allowNerf) {
@@ -264,6 +282,14 @@ public class BYKProfileSlot {
       let settings = BYKSettings();
       if IsDefined(settings) {
         allowNerf = settings.allowDamageReduction;
+      }
+      // Swept first, same as the base set and for the same reason. A conditional modifier that
+      // was left behind when a camo or Sandevistan window closed would otherwise stack on the
+      // next one.
+      for m in this.m_profile.condMods {
+        if IsDefined(m) && BYKProfileModAllowed(m, allowNerf) {
+          BYKSweepStat(game, entity, m.stat, m.kind, m.value);
+        }
       }
       for m in this.m_profile.condMods {
         if IsDefined(m) && BYKProfileModAllowed(m, allowNerf) {

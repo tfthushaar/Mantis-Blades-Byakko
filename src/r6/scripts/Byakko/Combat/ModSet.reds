@@ -180,3 +180,69 @@ public class BYKModSet {
     this.m_entity = BYKNoEntity();
   }
 }
+
+// ---------------------------------------------------------------------------
+// Removing stacked copies without needing to have tracked them
+//
+// Four releases tried to fix profile stats stacking by keeping a better record of what had been
+// applied. Every one of them failed, and the Dec 13 log says why plainly: three applies in a row
+// to the same arm, and the "took N earlier effects back off" line never printed once, so the
+// record was empty every time. Whatever was already on that arm was unreachable.
+//
+// The mistake was treating this as a bookkeeping problem. It is not. The stats system already
+// knows what is on a weapon, and it will tell you:
+//
+//   1. `RemoveModifier` matches by VALUE, not by handle. The game's own sniperNest removes a
+//      modifier by constructing a fresh one with the same stat, type and value and handing that
+//      over, never keeping the original.
+//   2. `RemoveModifier` returns Bool.
+//
+// Put those together and no record is needed. To take off every copy of a modifier, construct an
+// equivalent and remove it until the system says there are none left. The authority is the stats
+// system itself, which cannot go out of step with itself.
+//
+// This runs before applying anything, for exactly the modifiers about to be applied, so an arm
+// carrying nine stacked copies of Range +1 from older builds is cleaned on the next equip. It also
+// heals saves that are already stacked, which no previous fix could do.
+//
+// Bounded, because an API returning true forever would otherwise spin. The cap is generous enough
+// to clear realistic stacking in one pass, and anything beyond it clears over the next few equips.
+//
+// One limitation, stated rather than papered over: the sweep matches the value it is given, so it
+// cannot clear a copy that was applied at a DIFFERENT value than the one about to go on. That only
+// affects attack speed, the one stat AddClamped may reduce before applying, and no iconic's own
+// stat block carries attack speed. The stats that were actually reported stacking, reach and bleed,
+// are additive and applied verbatim, so they match exactly. Attack speed is covered instead by the
+// resting lift, which removes its own modifier and re-reads the live value before every apply, so
+// it converges on the right number from any starting point.
+public func BYKMaxSweepPerStat() -> Int32 = 12
+
+// Take off up to BYKMaxSweepPerStat copies of one modifier, by value. Returns how many went.
+//
+// Only ever called with a stat, type and value this mod is itself about to apply, so the worst
+// case if another mod happens to hold a byte-identical modifier is that one of theirs is removed
+// and re-applied on its own next tick. That is a bounded, self-correcting cost, and it is worth
+// paying to end a bug that has otherwise survived four attempts.
+public func BYKSweepStat(game: GameInstance, entity: EntityID, statType: gamedataStatType,
+                         modType: gameStatModifierType, value: Float) -> Int32 {
+  if !EntityID.IsDefined(entity) {
+    return 0;
+  }
+  let stats = GameInstance.GetStatsSystem(game);
+  if !IsDefined(stats) {
+    return 0;
+  }
+  let sid = Cast<StatsObjectID>(entity);
+  let removed = 0;
+  while removed < BYKMaxSweepPerStat() {
+    let probe = RPGManager.CreateStatModifier(statType, modType, value);
+    if !IsDefined(probe) {
+      return removed;
+    }
+    if !stats.RemoveModifier(sid, probe) {
+      return removed;   // the system says there are none left
+    }
+    removed += 1;
+  }
+  return removed;
+}

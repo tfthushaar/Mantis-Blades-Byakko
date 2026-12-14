@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.1.0
+
+**Works on Cyberpunk 2077 2.51 with the current Codeware, TweakXL, ArchiveXL and Mod Settings.**
+
+**The stacking is fixed, and this time the log said so rather than me reasoning my way to it.**
+
+A session log from 2.0.0 settled what four releases of argument could not. Three applications of
+the same profile to the same arm, thirty and fifty seconds apart, and the line that reports
+"took N earlier effects back off" never printed once. Whatever was already on that arm was
+unreachable to the mod every single time.
+
+Every previous attempt treated this as a bookkeeping problem and tried to keep a better record.
+That was the wrong frame. The stats system already knows what is on a weapon, and two facts from
+the game's own code mean it will tell you:
+
+* `RemoveModifier` matches a modifier by its **value**, not by a stored handle. The game's own
+  sniper nest code removes one by building a fresh copy with the same numbers and handing that
+  over, never keeping the original.
+* `RemoveModifier` returns whether it removed anything.
+
+So no record is needed at all. Before applying a modifier, the mod now constructs an equivalent
+and removes it until the stats system reports there are none left. The authority is the stats
+system itself, which cannot disagree with itself the way the mod's own notes kept disagreeing with
+reality.
+
+**This also repairs a save that is already stacked.** Every previous fix could at best stop the
+stacking getting worse. Equip the arm once on this build and copies left behind by older versions
+come off, up to twelve per stat per equip, so a badly stacked arm clears over a few equips without
+a reload.
+
+One limitation, stated plainly: the sweep matches the value it is given, so it cannot clear a copy
+applied at a different value than the one going on. That only affects attack speed, the one stat
+the animation ceiling may reduce before applying, and no iconic's own stat block carries attack
+speed. Reach and bleed, the two that were actually reported, are applied verbatim and match
+exactly.
+
+---
+
+
 ## 2.0.1
 
 **A diagnostic build, not a fourth guess.**
